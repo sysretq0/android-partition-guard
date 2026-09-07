@@ -55,6 +55,14 @@ Sysfs (`/sys/kernel/partition_guard/`): `enabled` (rw), `protected` (ro),
 - No protection against fastboot/recovery writes (different kernel)
   — which is also why flashing can never break.
 
+## SELinux
+
+`/sys/kernel/partition_guard/` is unlabeled sysfs by default. It worked
+in testing because it was touched as `u:r:ksu:s0`; strict domains get
+DAC-permitted but SELinux-denied on writes. `sepolicy/partition_guard.te`
+holds the snippet (shell read, su read/write, never `untrusted_app`;
+apply via `magiskpolicy --live` or a companion module).
+
 ## Install
 
 ```sh

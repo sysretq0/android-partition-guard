@@ -1,0 +1,23 @@
+# Partition Guard SELinux policy snippet.
+#
+# /sys/kernel/partition_guard/ is unlabeled sysfs by default: confined
+# domains get DAC-permitted but SELinux-denied on enabled/add/remove
+# (reads of protected/denied usually survive via generic sysfs reads,
+# writes never do). Apply via magiskpolicy --live or a companion module:
+#
+#   magiskpolicy --live \
+#     "type sysfs_partition_guard, fs_type, sysfs_type" \
+#     "allow shell sysfs_partition_guard:dir search" \
+#     "allow shell sysfs_partition_guard:file r_file_perms" \
+#     "allow su sysfs_partition_guard:dir search" \
+#     "allow su sysfs_partition_guard:file rw_file_perms" \
+#     "genfscon sysfs /kernel/partition_guard gen_context(system_u:object_r:sysfs_partition_guard,s0)"
+#
+# Never grant untrusted_app: list management is a privileged operation.
+
+type sysfs_partition_guard, fs_type, sysfs_type;
+allow shell sysfs_partition_guard:dir search;
+allow shell sysfs_partition_guard:file r_file_perms;
+allow su sysfs_partition_guard:dir search;
+allow su sysfs_partition_guard:file rw_file_perms;
+genfscon sysfs /kernel/partition_guard gen_context(system_u:object_r:sysfs_partition_guard,s0)
